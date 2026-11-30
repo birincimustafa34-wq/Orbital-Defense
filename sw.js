@@ -1,10 +1,9 @@
-const CACHE_NAME='orbital-defense-v6-shell';
-const PACKAGE_FILES=Array.from({length:7},(_,i)=>'./orbital-defense-v6-0-'+i+'.txt');
-const CORE_FILES=['./','./index.html','./sw.js',...PACKAGE_FILES];
+const CACHE_NAME='orbital-defense-v6-1';
+const CORE=['./','./index.html','./sw.js','./orbital-defense-v6-1.html'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
-    await cache.addAll(CORE_FILES);
+    await cache.addAll(CORE);
     await self.skipWaiting();
   })());
 });
@@ -16,24 +15,29 @@ self.addEventListener('activate',event=>{
   })());
 });
 self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET')return;
-  const url=new URL(event.request.url);
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE_NAME);
-    const isNavigation=event.request.mode==='navigate';
-    if(!isNavigation){
-      const cached=await cache.match(event.request);
+    if(request.mode!=='navigate'){
+      const cached=await cache.match(request);
       if(cached)return cached;
     }
     try{
-      const fresh=await fetch(event.request);
-      if(fresh&&fresh.ok)await cache.put(event.request,fresh.clone());
+      const fresh=await fetch(request);
+      if(fresh&&fresh.ok)await cache.put(request,fresh.clone());
       return fresh;
     }catch(error){
-      const cached=await cache.match(event.request);
+      const cached=await cache.match(request);
       if(cached)return cached;
-      if(isNavigation){const shell=await cache.match('./index.html');if(shell)return shell;}
+      if(request.mode==='navigate'){
+        const game=await cache.match('./orbital-defense-v6-1.html');
+        if(game)return game;
+        const shell=await cache.match('./index.html');
+        if(shell)return shell;
+      }
       return new Response('Offline resource unavailable',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
     }
   })());
