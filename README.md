@@ -19,6 +19,7 @@ The Pages entry opens the standalone V6.2 game. After the first successful onlin
 - **Fairer protection rules:** Phase Veil now protects against meteor collisions as well as enemy fire, contact damage and Ion strikes.
 - **Combat tuning corrections:** elite and heavy enemy pickup rates use explicit numeric probabilities, and the Ion warning lane matches the full lightning collision width.
 - **More fluid presentation:** ship banking responds to horizontal movement, Reactor Surge changes engine exhaust, and the starfield continues to drift/twinkle while paused or in the command screens.
+- **Orientation continuity:** active Lancer dash vectors, Gravitational Shear coordinates and Ion lightning lanes are rescaled with the world during portrait/landscape changes.
 - **Accurate performance readout:** FPS is measured against real elapsed time rather than the simulation's capped delta; simulation steps remain clamped to 33 ms.
 
 ## Existing systems retained
