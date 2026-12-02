@@ -63,19 +63,18 @@ If browser storage is unavailable or full, purchase/import and setting changes d
 
 ## Automated smoke tests
 
-Extract the complete V6.4 release ZIP, open a terminal in the extracted package folder, and run with Node.js 18+:
+The downloadable release ZIP includes the test harness. Extract the ZIP and run from its root with Node.js 18+:
 
 ```bash
 node tests/orbital-defense-v64-smoke.js orbital-defense-v6-4.html
 ```
 
-The test harness executes the production game script in a VM with a bounded fake DOM/Canvas boundary. It exercises Flux, touch/keyboard activation, Sapper/mines, Pulsar warnings/protection/rotation, save compatibility and pool limits. It is not a substitute for device-level performance measurements or a full visual playtest.
+The 22-check harness executes the production game script in a VM with a bounded fake DOM/Canvas boundary. It exercises Flux, touch/keyboard activation, Sapper/mines, Pulsar warnings/protection/rotation, rendered collision geometry, save compatibility and pool limits. It is not a substitute for device-level performance measurements or a full visual playtest.
 
 ## Versioning and package layout
 
 - `index.html` — lightweight entry point for the current standalone build.
 - `orbital-defense-v6-4.html` — complete, self-contained V6.4 game.
 - `sw.js` — versioned offline cache for the entry point and full game.
-- The downloadable release ZIP includes `tests/orbital-defense-v64-smoke.js` — a reproducible runtime smoke suite, plus the implementation spec and plan under `docs/superpowers/`.
-- `docs/superpowers/specs/2026-12-02-aegis-protocol-design.md` and `docs/superpowers/plans/2026-12-02-aegis-protocol.md` — implementation design and plan.
+- The downloadable release ZIP includes the reproducible smoke suite, design spec and implementation plan.
 - V6.3, V6.2, V6.1, V6.0, V5.0, V4.2 and V4.0 archives remain available in the repository.

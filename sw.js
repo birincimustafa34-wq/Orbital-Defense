@@ -1,4 +1,4 @@
-const CACHE_NAME='orbital-defense-v6-4';
+const CACHE_NAME='orbital-defense-v6-4-r2';
 const CORE=['./','./index.html','./sw.js','./orbital-defense-v6-4.html'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
