@@ -1,5 +1,5 @@
-const CACHE_NAME='orbital-defense-v6-3';
-const CORE=['./','./index.html','./sw.js','./orbital-defense-v6-3.html'];
+const CACHE_NAME='orbital-defense-v6-4';
+const CORE=['./','./index.html','./sw.js','./orbital-defense-v6-4.html'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
@@ -33,7 +33,7 @@ self.addEventListener('fetch',event=>{
       const cached=await cache.match(request);
       if(cached)return cached;
       if(request.mode==='navigate'){
-        const game=await cache.match('./orbital-defense-v6-3.html');
+        const game=await cache.match('./orbital-defense-v6-4.html');
         if(game)return game;
         const shell=await cache.match('./index.html');
         if(shell)return shell;
