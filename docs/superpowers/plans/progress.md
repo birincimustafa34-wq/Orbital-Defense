@@ -32,4 +32,12 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 - Visual checks confirmed mobile power/status chips do not overlap the touch-control cluster in portrait or landscape. Desktop correctly exposes no touch controls.
 - Browser policy blocked direct `file://` and local HTTP navigation. The UI checks therefore used the exact HTML source via `page.set_content`; service-worker installation, true offline cache behaviour and live-origin network behaviour were not exercised.
 - Static audit: 55 unique DOM IDs, zero duplicates, no external scripts or stylesheets, no remaining frame-count-driven render animation references; V6.4/V6.5/V6.6 standalone archives and save schema remain intact.
-- Physical-device thermal/battery and long-duration performance measurements are not available in this environment. GitHub publication and Pages deployment still require independent confirmation.
+- Physical-device thermal/battery and long-duration performance measurements are not available in this environment. GitHub publication and Pages deployment were pending at the time of this historical entry; see the 2026-12-04 verification record below.
+
+
+## 2026-12-04 — V6.7 publication and archive verification
+
+- Published V6.7 Timeflow to GitHub `main` in commit `1f58fb1ecfd9f21c6186c8047f6125726e280936`; all eight release, launcher, cache, test and design/plan files were read back and matched their packaged text exactly.
+- Restored the V6.5 standalone archive, which the V6.7 package and regression suite expect, in commit `158b71831a5d25b6541740359eb6b55455e5f12a`. V6.6 remains byte-for-byte text-identical to the package; V6.4 remains present and differs only by the final newline in the GitHub copy.
+- Final local regression suite: 69 passed, 0 failed. Chromium desktop, mobile portrait and mobile landscape start/pause/resume flows passed with zero console or page errors; mobile control visibility and layout overlap checks passed.
+- GitHub Actions returned no push workflow runs and the commit combined-status endpoint returned no checks. GitHub Pages and raw-content URLs could not be reached from this environment because DNS resolution failed. The source is published on `main`, but live Pages deployment remains unverified; do not represent the Pages URL as confirmed live until it is opened successfully in a browser.
