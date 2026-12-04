@@ -1,28 +1,26 @@
-# ORBITAL DEFENSE — Version 6.6: Prism Wake
+# ORBITAL DEFENSE — Version 6.7: Timeflow
 
 A self-contained HTML5 Canvas space-combat arcade with readable attack telegraphs, ten hostile archetypes, four multi-phase capital ships, local pilot progression and bounded rendering/simulation costs.
 
 ## Play
 
-[Play ORBITAL DEFENSE — V6.6](https://birincimustafa34-wq.github.io/Orbital-Defense/)
+GitHub Pages: https://birincimustafa34-wq.github.io/Orbital-Defense/
 
-The Pages entry opens the standalone V6.6 game. The game has no third-party runtime libraries, remote fonts, external images or game-time network requests. The service worker caches the launcher and full V6.6 game after a successful online visit for later use in the same browser. Offline cache behavior is designed into the release but has not been verified on physical hardware with the network disabled.
+The Pages entry opens the standalone V6.7 game. The service worker caches the launcher and complete game file after a successful online visit for later use in the same browser. Offline use requires a completed cache installation; no claim of offline readiness is made for a browser that has not cached the release.
 
-## Version 6.6 — Prism Wake
+## Version 6.7 additions
 
-- **Prism Shardfall:** a seventh weather event. Three cyan crystal trajectories converge toward the player's predicted horizontal position. Each fan is telegraphed for 1.05 seconds; the resulting shards preserve their warning velocity, deal 11 damage and disappear after one collision or four seconds.
-- **Fair pool reservations:** a shard fan appears only when all three meteor slots and all three shared telegraph slots can be reserved. Partial or misleading fans are not spawned. Boss fights suppress this event's hazard scheduling.
-- **Crystal visuals:** trajectory-aligned dashed warning paths, luminous diamond shards with short tails and a restrained prism-tinted field. Existing Canvas rendering and the six-meteor/eight-telegraph limits are retained.
-- **Stable simulation timing:** elapsed frame time is divided into updates no larger than 1/60 second. A frame may process at most 0.1 seconds and six updates, with a fractional final step for high-refresh cadence. Rendering still occurs once per animation frame.
-- **Pause and sortie clock reset:** new sorties and pause resumes reset the simulation clock so menu or pause time is not fed into gameplay.
-- **Reduced-motion interface support:** `prefers-reduced-motion` removes non-essential button, HUD-bar and toast transitions without muting combat animation, warning telegraphs or hit feedback.
+- **Refresh-rate-consistent visuals:** player invulnerability flicker, ship shield pulse/radius, thruster flame and Sentinel shield animation now use the elapsed simulation clock instead of the update-step counter. Their pace is consistent on 60, 120 and 144 Hz displays.
+- **Time-based HUD cadence:** the HUD refreshes at a maximum rate of once per 0.1 simulation seconds. High-refresh screens no longer trigger more DOM updates merely because they execute more fractional simulation steps. Forced initial HUD refreshes remain immediate.
+- **Touch-control visibility fix:** the `hidden` attribute now takes precedence over mobile media-query `display:flex`, so touch controls stay hidden in the command menu and pause overlay and appear only during a running sortie on supported touch devices.
+- **No gameplay rebalance:** enemy behaviour, weapons, combat timings, weather, boss mechanics, object-pool caps, local save format, and visual effect quality are unchanged. The simulation frame counter remains for the same-update Sapper mine guard only.
 
 ## Existing systems retained
 
 - Endless survival with Scout, Carrier, Phantom, Destroyer, Rift Weaver, Aegis Sentinel, Lancer, Ravager, Sapper and Bulwark enemies, plus Carrier drones.
 - Seven weather events: Nebula Surge, Meteor Front, Ionized Cloud, Gravitational Shear, Solar Flare, Pulsar Sweep and Prism Shardfall.
 - Four multi-phase capital-ship classes: Capital Ship, Rift Sovereign, Eclipse Harbinger and Bastion Warden.
-- Pulse Blaster, Plasma Cannon with splash damage and Homing Missiles.
+- Pulse Blaster, Plasma Cannon with splash damage, and Homing Missiles.
 - Vector Dash, Shield Burst (`X`), Nova Shockwave (`C`) and charged Aegis Pulse (`V`).
 - Triple Shot, auxiliary homing turret, Phase Veil, Hull Repair Cell, Reactor Surge and Aegis Capacitor pickups.
 - Five permanent upgrades, three local pilot profiles and ODP2 Save Code export/import; compatible ODP1 codes remain accepted.
@@ -36,32 +34,51 @@ The Pages entry opens the standalone V6.6 game. The game has no third-party runt
 | Pulse / Plasma | 1 / 2 | PULSE / PLASMA |
 | Homing Missiles | 3 | MISSILE button |
 | Vector Dash | Shift | DASH |
-| Aegis Pulse | V (requires 100 Flux) | AEGIS (requires 100 Flux) |
+| Aegis Pulse | V (requires 100 Flux) | AEGIS button (requires 100 Flux) |
 | Shield Burst | X | SHIELD |
 | Nova Shockwave | C | NOVA |
 | Pause / resume | P or Escape | Pause overlay |
 | Restart after run | R | Retry button |
+| SFX / screen shake | Top-right toggles | Top-right toggles |
 
 ## Performance and stability
 
+- No third-party game libraries, remote fonts, external images or game-time network requests.
 - The nebula/starfield backdrop is pre-rendered; existing object pools remain bounded.
 - Caps: 32 enemies, 90 player shots, 100 hostile shots (including Sapper mines), 180 particles, 12 missiles, 3 pickups, 6 meteors and 8 shared weather telegraphs.
 - Prism Shardfall reuses the meteor and telegraph arrays; no new global entity pool is allocated.
-- Simulation step cap: 1/60 second per update; maximum 0.1 seconds and six updates per rendered frame. Excess beyond that safety budget is discarded rather than accumulated into a spiral of death.
+- Simulation step cap: 1/60 second per update; maximum 0.1 seconds and six updates processed per rendered frame. Excess beyond that safety budget is discarded rather than accumulated into a spiral of death.
+- HUD sync interval is based on simulation time, not display refresh rate.
 - High-DPI rendering remains capped at 1.5×. The game pauses when the tab is hidden or the window loses focus.
 - Canvas shake does not affect UI layout or touch input coordinates.
 
-## Pilot records and privacy
+## Pilot records, privacy and migration
 
 Pilot records belong to the current browser profile on the current device. The three Hangar slots are not online accounts and do not automatically synchronize between devices. Use Save Code to transfer pilot profiles manually. The game does not send pilot records to a server.
 
-The local save key remains `orbital-defense-pilot-profiles-v1`. V6.6 preserves save version `2`, ODP2 export and compatible ODP1 import. Prism Shardfall and its timing state are sortie-only and do not alter the persistent pilot schema. V6.5 Bulwark, Aegis Flux and Bastion systems remain compatible with the same pilot data.
+The local save key remains `orbital-defense-pilot-profiles-v1`; V6.7 preserves save version `2`, ODP2 export and compatible ODP1 import. The V6.7 time-consistency and touch-visibility fixes do not change the persistent pilot schema. V6.6 Prism Shardfall, V6.5 Bulwark/Aegis Flux/Bastion systems, and older pilot data remain compatible. V5-style data continues to be normalized from common pilot/profile, currency, score and upgrade field names. Before replacing an unrecognized older save, the original raw value is backed up to `orbital-defense-v5-legacy-backup` where browser storage allows it.
 
-## Release history
+If browser storage is unavailable or full, purchase/import and setting changes do not report success and revert their in-memory state. After a completed run, export a Save Code to preserve rewards when autosave cannot write. Clearing browser data removes local saves and cached game files; export a Save Code before clearing site data.
 
-- `index.html` — lightweight entry point for the current build.
-- `orbital-defense-v6-6.html` — complete, self-contained V6.6 game.
+## Verification
+
+Run the included deterministic smoke suite from the extracted release package with Node.js 18 or newer:
+
+```bash
+node tests/orbital-defense-v64-smoke.js orbital-defense-v6-7.html
+```
+
+The suite covers V6.4 compatibility, V6.5 Bulwark/Bastion systems, V6.6 Prism Shardfall, fixed-time simulation at 30/60/120/144 FPS, HUD cadence, refresh-independent ship/Sentinel visuals, invulnerability flicker, touch-control CSS, pause handling, save compatibility and bounded entity pools. **V6.7 verification: 69 passed, 0 failed.** The final inline game script, service worker and test harness also pass Node syntax checks. Chromium browser automation passed at desktop 1365×900, mobile portrait 390×844 and mobile landscape 844×390; each flow covered start, pause, resume and game-over visibility with zero console/page errors. These are browser/VM checks, not physical-device battery, thermal or long-session performance measurements. A real service-worker offline session and Pages live deployment are not claimed as verified by this local test run.
+
+## Release history and package layout
+
+- `index.html` — lightweight entry point for V6.7.
+- `orbital-defense-v6-7.html` — complete, self-contained V6.7 game.
+- `orbital-defense-v6-6.html` — preserved standalone V6.6 Prism Wake archive.
+- `orbital-defense-v6-5.html` — preserved standalone V6.5 Bastion Protocol archive.
 - `orbital-defense-v6-4.html` — preserved standalone V6.4 Aegis Protocol archive.
-- `sw.js` — versioned offline cache for the launcher and game.
+- `sw.js` — V6.7 offline cache for the launcher and full game.
+- `tests/orbital-defense-v64-smoke.js` — V6.4 compatibility and V6.5/V6.6/V6.7 regression suite.
+- `docs/superpowers/specs/` and `docs/superpowers/plans/` — feature design, implementation and verification notes.
 
-V6.4 remains available as an unmodified archive. V6.5 gameplay systems have been carried forward into V6.6; the complete V6.5 intermediate source and the V6.6 test/spec package are included in the downloadable source ZIP shared with this release.
+Historical versions remain available as separate files; the V6.7 launcher and service worker never overwrite those archived standalone releases.
