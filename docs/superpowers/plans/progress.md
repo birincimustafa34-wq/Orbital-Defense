@@ -84,3 +84,10 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 - Chromium desktop 1365×900, mobile portrait 390×844 and mobile landscape 844×390 passed start, pause, resume, game-over, Hangar, Save Code export and return-to-menu flows with no console/page errors or horizontal overflow.
 - Seeded full-pool 736×1178 raster comparison against V6.8: **0 changed pixels / 867,008 pixels**. Headless stress benchmark median full render: 13.45 ms (V6.8) vs 12.91 ms (V6.9); median effects render: 7.28 ms vs 7.03 ms. These are same-environment stress timings, not physical-device measurements.
 - Physical-device GPU, battery, thermal and long-session measurements remain unavailable. Live Pages deployment and true offline-cache installation require independent browser verification.
+
+
+## 2026-12-08 — CI test-harness correction
+
+- GitHub Actions run #3 correctly rejected the V6.9 suite: the support-roster test's numeric-index regex had been double-escaped while the test file was transferred to GitHub, so its read counter did not detect array index reads. The game code and the other 72 tests passed.
+- Corrected the test to use the explicit digit class `/^[0-9]+$/`, avoiding escape ambiguity. This is a test-harness-only correction; no game runtime behavior changed.
+- Re-run GitHub Actions after this correction before marking the release CI gate complete.

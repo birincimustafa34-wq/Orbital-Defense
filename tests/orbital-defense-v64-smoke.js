@@ -1076,7 +1076,7 @@ test('Bulwark support fields are scanned once per simulation frame and rechecked
   const bulwark = {type:'bulwark',x:110,y:100,hp:100,maxHp:100,r:25,fieldRadius:100,fieldActive:true,dead:false};
   const plain = Array.from({length:30},(_,i)=>({type:'scout',x:400+i,y:300,hp:100,maxHp:100,r:12,dead:false}));
   let indexedReads=0;
-  api.enemies = new Proxy([target,bulwark,...plain], {get(list,key,receiver){if(typeof key==='string'&&/^\\d+$/.test(key))indexedReads++;return Reflect.get(list,key,receiver);}});
+  api.enemies = new Proxy([target,bulwark,...plain], {get(list,key,receiver){if(typeof key==='string'&&/^[0-9]+$/.test(key))indexedReads++;return Reflect.get(list,key,receiver);}});
   for(let i=0;i<12;i++)api.damageEnemy(target,1);
   assert.ok(indexedReads<=32,'expected one frame-local roster scan, observed '+indexedReads+' indexed reads');
   near(target.hp,1000-12*.65,1e-9);

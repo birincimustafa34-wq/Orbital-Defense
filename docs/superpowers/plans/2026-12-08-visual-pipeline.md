@@ -12,7 +12,7 @@
 - [x] Chromium QA at desktop 1365×900, mobile portrait 390×844 and landscape 844×390. Start/pause/resume/game-over/Hangar/save export/menu return passed with zero console/page errors.
 - [x] Seeded full-pool raster comparison: 0 different pixels across 867,008 pixels (736×1178 RGB canvas).
 - [x] Headless stress comparison: median full render 13.45 ms (V6.8) vs 12.91 ms (V6.9); median effects stage 7.28 ms vs 7.03 ms. These are controlled same-environment measurements, not device benchmarks.
-- [ ] Publish V6.9 to GitHub main, verify file readback and the GitHub Actions run.
+- [x] Publish V6.9 to GitHub main and read back all nine changed files; the first GitHub Actions run exposed a double-escaped test counter expression, which is being corrected.
 - [ ] Verify live Pages deployment and real service-worker offline installation separately.
 
 ## Evidence limits
