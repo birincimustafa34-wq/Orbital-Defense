@@ -53,3 +53,10 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 - Chromium checks passed on desktop 1365×900, mobile portrait 390×844 and mobile landscape 844×390. Headless measurements observed 19–23 FPS while idle and 61 FPS during active gameplay; zero console/page errors, no horizontal overflow and no mobile control/status overlap.
 - These are deterministic and headless browser checks, not physical-device battery, thermal, GPU, sustained-session or causal performance measurements. The local game-dev CLI is unavailable, so sealed hardware/GPU telemetry was not collected.
 - GitHub Pages live deployment and a real service-worker offline session remain unverified; a successful source commit alone does not prove either.
+
+
+## 2026-12-08 — V6.8 publication readback and launcher correction
+
+- Published the V6.8 release commit 0c95801779909e717be529c86c032c97f5b26884 to main. All eight changed files were fetched back and their Git blob SHAs matched the created blobs exactly; V6.4, V6.5, V6.6 and V6.7 archives were all confirmed present.
+- Readback caught a stale V6.7 paragraph and redirect target in the launcher even though its V6.8 link and title were correct. Corrected the paragraph, redirect and status text in this follow-up commit; the V6.8 regression test already checks the target.
+- GitHub Actions returned no push workflow runs and the commit status endpoint returned no checks. The live Pages URL could not be fetched from this environment, so Pages deployment and real offline-cache installation remain unverified.

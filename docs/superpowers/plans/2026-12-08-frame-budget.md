@@ -8,7 +8,7 @@
 - [x] Add focused regression coverage for idle cadence, active cadence and damping equivalence.
 - [x] Run the full V6.8 suite: 71 passed, 0 failed; inline runtime, service worker and test harness syntax checks passed.
 - [x] Browser-check desktop 1365×900, mobile portrait 390×844 and landscape 844×390; 0 console/page errors, no mobile overlap or horizontal overflow. Headless idle reads 19–23 FPS; active reads 61 FPS. These are not hardware benchmarks.
-- [ ] Publish to GitHub main and read back every changed file.
+- [x] Publish to GitHub main and read back all eight release, launcher, cache, test and documentation files; all eight blob SHAs matched on readback.
 - [ ] Verify Pages deployment and service-worker offline installation separately; neither is assumed from a Git push.
 
 ## Evidence limits
