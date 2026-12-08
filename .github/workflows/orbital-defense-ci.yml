@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   regression:
-    name: V6.8 regression and syntax checks
+    name: V6.9 regression and syntax checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -22,7 +22,19 @@ jobs:
         with:
           node-version: 20
       - name: Run deterministic regression suite
-        run: node tests/orbital-defense-v64-smoke.js orbital-defense-v6-8.html
+        run: node tests/orbital-defense-v64-smoke.js orbital-defense-v6-9.html
+      - name: Check standalone runtime syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('orbital-defense-v6-9.html').read_text()
+          scripts = re.findall(r'<script>([\s\S]*?)</script>', html)
+          if not scripts:
+              raise SystemExit('No inline runtime script found')
+          Path('/tmp/orbital-defense-runtime.js').write_text(scripts[-1])
+          PY
+          node --check /tmp/orbital-defense-runtime.js
       - name: Check service worker and test harness syntax
         run: |
           node --check sw.js

@@ -19,9 +19,12 @@ function makeContext() {
   const noop = () => {};
   const gradient = { addColorStop: noop };
   const drawCalls = [];
+  const canvasStateOps = { save: 0, restore: 0 };
   const drawingContext = new Proxy({}, {
     get(target, key) {
       if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => gradient;
+      if (key === 'save') return () => { canvasStateOps.save++; };
+      if (key === 'restore') return () => { canvasStateOps.restore++; };
       if (key === 'measureText') return text => ({ width: String(text).length * 6 });
       if (key === 'fillRect') return (...args) => drawCalls.push({ type: 'fillRect', args });
       if (['stroke', 'fill', 'moveTo', 'lineTo', 'closePath', 'arc', 'ellipse'].includes(key)) return (...args) => drawCalls.push({ type: key, args });
@@ -108,6 +111,7 @@ function makeContext() {
 
   const injection = `\n  globalThis.__OD_TEST__ = {
     version: VERSION,
+    get supportFieldCacheFrame(){ return supportFieldCacheFrame; },
     get lastRenderTime(){ return lastRenderTime; }, get fpsFrames(){ return fpsFrames; },
     loop, showScreen, render,
     get screen(){ return screen; }, set screen(v){ screen=v; },
@@ -151,7 +155,7 @@ function makeContext() {
   const instrumented = appScript.replace(/\nboot\(\);\s*\n\}\)\(\);?/, `${injection}\n  boot();\n})();`);
   assert.notEqual(instrumented, appScript, 'Test seam must be inserted before boot');
   vm.runInNewContext(instrumented, context, { filename: 'orbital-defense-runtime.js' });
-  return { api: context.__OD_TEST__, elements, localStorage, window, windowListeners, drawCalls, mathStats: { get powCalls(){ return mathPowCalls; }, reset(){ mathPowCalls=0; } } };
+  return { api: context.__OD_TEST__, elements, localStorage, window, windowListeners, drawCalls, canvasStateOps, mathStats: { get powCalls(){ return mathPowCalls; }, reset(){ mathPowCalls=0; } } };
 }
 
 let passed = 0;
@@ -405,30 +409,32 @@ test('a sustained Prism Shardfall sortie keeps all original shared pools within 
 const initial = makeContext();
 test('standalone application boots into the command menu', () => {
   assert.equal(initial.api.screen, 'menu');
-  assert.equal(initial.api.version, '6.8.0');
+  assert.equal(initial.api.version, '6.9.0');
 });
-test('V6.8 launcher redirects to the current standalone runtime', () => {
-  assert.match(indexHtml, /Version 6\.8/);
-  assert.match(indexHtml, /href="\.\/orbital-defense-v6-8\.html"/);
-  assert.match(indexHtml, /location\.replace\('\.\/orbital-defense-v6-8\.html'\)/);
+test('V6.9 launcher redirects to the current standalone runtime', () => {
+  assert.match(indexHtml, /Version 6\.9/);
+  assert.match(indexHtml, /href="\.\/orbital-defense-v6-9\.html"/);
+  assert.match(indexHtml, /location\.replace\('\.\/orbital-defense-v6-9\.html'\)/);
 });
-test('V6.8 service-worker cache contains the exact launcher and runtime', () => {
-  assert.match(serviceWorker, /CACHE_NAME='orbital-defense-v6-8'/);
-  assert.match(serviceWorker, /'\.\/orbital-defense-v6-8\.html'/);
-  assert.match(serviceWorker, /orbital-defense-v6-8\.html/);
+test('V6.9 service-worker cache contains the exact launcher and runtime', () => {
+  assert.match(serviceWorker, /CACHE_NAME='orbital-defense-v6-9'/);
+  assert.match(serviceWorker, /'\.\/orbital-defense-v6-9\.html'/);
+  assert.match(serviceWorker, /orbital-defense-v6-9\.html/);
   assert.match(serviceWorker, /key\.startsWith\('orbital-defense-'\)/);
 });
-test('V6.4 through V6.7 standalone archives remain present and versioned', () => {
+test('V6.4 through V6.8 standalone archives remain present and versioned', () => {
   const v64 = readRoot('orbital-defense-v6-4.html');
   const v65 = readRoot('orbital-defense-v6-5.html');
   const v66 = readRoot('orbital-defense-v6-6.html');
   const v67 = readRoot('orbital-defense-v6-7.html');
+  const v68 = readRoot('orbital-defense-v6-8.html');
   assert.match(v64, /Version 6\.4/);
   assert.match(v65, /Version 6\.5 Bastion Protocol/);
   assert.match(v65, /const VERSION = '6\.5\.0'/);
   assert.match(v66, /Version 6\.6 Prism Wake/);
   assert.match(v66, /const VERSION = '6\.6\.0'/);
   assert.match(v67, /const VERSION = '6\.7\.0'/);
+  assert.match(v68, /const VERSION = '6\.8\.0'/);
 });
 test('reduced-motion CSS changes interface transitions but keeps gameplay warning rendering', () => {
   assert.match(html, /prefers-reduced-motion:reduce/);
@@ -720,10 +726,10 @@ test('V6.4 ODP2 pilot payload round-trips without changing the save version', ()
 
 
 
-test('V6.8 retains ten enemy archetypes and four boss classes', () => {
+test('V6.9 retains ten enemy archetypes and four boss classes', () => {
   const { api } = makeContext();
-  assert.equal(api.version, '6.8.0');
-  assert.match(html, /BUILD 6\.8/, 'brand bar must display the shipped runtime version');
+  assert.equal(api.version, '6.9.0');
+  assert.match(html, /BUILD 6\.9/, 'brand bar must display the shipped runtime version');
   assert.match(html, /Ten hostile archetypes \+ carrier drones/);
   assert.match(html, /Four multi-phase capital-ship classes/);
 });
@@ -1060,6 +1066,49 @@ test('V6.4 ODP2 pilot payload still round-trips with the original save version',
   assert.equal(decoded.settings.shake,true);
 });
 
+
+
+test('Bulwark support fields are scanned once per simulation frame and rechecked live', () => {
+  const { api } = makeContext();
+  api.startRun();
+  api.frame = 900;
+  const target = {type:'scout',x:100,y:100,hp:1000,maxHp:1000,r:12,score:10,color:'#fff',dead:false};
+  const bulwark = {type:'bulwark',x:110,y:100,hp:100,maxHp:100,r:25,fieldRadius:100,fieldActive:true,dead:false};
+  const plain = Array.from({length:30},(_,i)=>({type:'scout',x:400+i,y:300,hp:100,maxHp:100,r:12,dead:false}));
+  let indexedReads=0;
+  api.enemies = new Proxy([target,bulwark,...plain], {get(list,key,receiver){if(typeof key==='string'&&/^\\d+$/.test(key))indexedReads++;return Reflect.get(list,key,receiver);}});
+  for(let i=0;i<12;i++)api.damageEnemy(target,1);
+  assert.ok(indexedReads<=32,'expected one frame-local roster scan, observed '+indexedReads+' indexed reads');
+  near(target.hp,1000-12*.65,1e-9);
+  bulwark.fieldActive=false;
+  api.damageEnemy(target,1);
+  near(target.hp,1000-12*.65-1,1e-9,'cached fields must still respect live field state');
+  bulwark.fieldActive=true;
+  api.frame++;
+  const before=indexedReads;
+  api.damageEnemy(target,1);
+  assert.ok(indexedReads-before>=32,'a new simulation frame must refresh the support-field roster');
+  near(target.hp,1000-13*.65-1,1e-9);
+});
+
+test('V6.9 batches repeated projectile canvas state while retaining effect primitives', () => {
+  const { api, drawCalls, canvasStateOps } = makeContext();
+  api.startRun();
+  api.playerShots = Array.from({length:90},(_,i)=>({x:i*3,y:i*2,r:4,damage:1,color:'#8cecff',kind:'pulse'}));
+  api.enemyShots = Array.from({length:100},(_,i)=>i%10===0?({kind:'mine',x:i*4,y:i*3,r:9,armed:.5,age:.2,life:3,color:'#ff9d80',hp:3}):({kind:'bullet',x:i*4,y:i*3,r:5,color:'#ff8090'}));
+  api.missiles = Array.from({length:12},(_,i)=>({x:i*10,y:100,angle:0,r:7}));
+  api.pickups = Array.from({length:3},(_,i)=>({x:i*20,y:200,age:.5,type:'flux'}));
+  api.meteors = Array.from({length:6},(_,i)=>({x:i*30,y:300,vx:20,vy:100,r:10,kind:'meteor'}));
+  api.particles = Array.from({length:180},(_,i)=>({x:i*2,y:i*2,size:2,life:.5,max:1,color:'#aaffff'}));
+  api.renderEffects();
+  assert.equal(drawCalls.filter(x=>x.type==='ellipse').length,90,'all player projectiles must still be drawn');
+  assert.ok(drawCalls.filter(x=>x.type==='arc').length>=90,'all hostile bullets must still be drawn');
+  const particleRects=drawCalls.filter(x=>x.type==='fillRect'&&x.args[2]===2&&x.args[3]===2);
+  const particlePositions=new Set(particleRects.map(x=>String(x.args[0])+','+String(x.args[1])));
+  assert.equal(Array.from({length:180},(_,i)=>String(i*2)+','+String(i*2)).filter(key=>particlePositions.has(key)).length,180,'all 180 particle rectangles must remain present');
+  assert.ok(canvasStateOps.save<=35,'high-frequency shots should be batched, observed '+canvasStateOps.save+' saves');
+  assert.equal(canvasStateOps.save,canvasStateOps.restore,'canvas state stack must remain balanced');
+});
 
 test('idle screens cap canvas redraws at 30 FPS while active gameplay renders every RAF', () => {
   const { api, drawCalls } = makeContext();
