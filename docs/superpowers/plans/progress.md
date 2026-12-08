@@ -91,3 +91,11 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 - GitHub Actions run #3 correctly rejected the V6.9 suite: the support-roster test's numeric-index regex had been double-escaped while the test file was transferred to GitHub, so its read counter did not detect array index reads. The game code and the other 72 tests passed.
 - Corrected the test to use the explicit digit class `/^[0-9]+$/`, avoiding escape ambiguity. This is a test-harness-only correction; no game runtime behavior changed.
 - Re-run GitHub Actions after this correction before marking the release CI gate complete.
+
+
+## 2026-12-08 — V6.9 CI and Pages workflow verification
+
+- After replacing the double-escaped test index expression with a digit-class matcher, GitHub Actions run #4 completed successfully: https://github.com/birincimustafa34-wq/Orbital-Defense/actions/runs/48095258173
+- The V6.9 GitHub Pages build and deploy run #26 also completed successfully: https://github.com/birincimustafa34-wq/Orbital-Defense/actions/runs/48095256846
+- All nine V6.9 changed files were fetched back from GitHub; every returned blob SHA matched the created object.
+- The Pages workflow success confirms the GitHub build/deploy job, but the Pages URL could not be opened through the current web fetch path and no true offline service-worker session was performed. Keep those two items separately unverified.
