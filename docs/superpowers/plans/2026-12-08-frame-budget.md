@@ -10,6 +10,7 @@
 - [x] Browser-check desktop 1365×900, mobile portrait 390×844 and landscape 844×390; 0 console/page errors, no mobile overlap or horizontal overflow. Headless idle reads 19–23 FPS; active reads 61 FPS. These are not hardware benchmarks.
 - [x] Publish to GitHub main and read back all eight release, launcher, cache, test and documentation files; all eight blob SHAs matched on readback.
 - [ ] Verify Pages deployment and service-worker offline installation separately; neither is assumed from a Git push.
+- [x] Add a GitHub Actions regression workflow for pushes, pull requests and manual dispatch; verify its first run after publication.
 
 ## Evidence limits
 No physical-device battery, thermal, GPU, or sustained-session measurements are claimed. The local game-dev CLI is not installed in this environment, so sealed GPU/hardware telemetry and its bounded optimization-goal workflow are unavailable.

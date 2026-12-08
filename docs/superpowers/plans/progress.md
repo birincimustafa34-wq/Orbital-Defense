@@ -60,3 +60,9 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 - Published the V6.8 release commit 0c95801779909e717be529c86c032c97f5b26884 to main. All eight changed files were fetched back and their Git blob SHAs matched the created blobs exactly; V6.4, V6.5, V6.6 and V6.7 archives were all confirmed present.
 - Readback caught a stale V6.7 paragraph and redirect target in the launcher even though its V6.8 link and title were correct. Corrected the paragraph, redirect and status text in this follow-up commit; the V6.8 regression test already checks the target.
 - GitHub Actions returned no push workflow runs and the commit status endpoint returned no checks. The live Pages URL could not be fetched from this environment, so Pages deployment and real offline-cache installation remain unverified.
+
+
+## 2026-12-08 — Automated regression gate
+
+- Added .github/workflows/orbital-defense-ci.yml. Pushes to main, pull requests targeting main and manual dispatch run the V6.8 deterministic smoke suite on Node.js 20, plus service-worker and test-harness syntax checks.
+- This CI gate does not profile physical hardware or prove Pages deployment/offline cache installation; those remain separate checks.
