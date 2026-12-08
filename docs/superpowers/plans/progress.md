@@ -66,3 +66,10 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 
 - Added .github/workflows/orbital-defense-ci.yml. Pushes to main, pull requests targeting main and manual dispatch run the V6.8 deterministic smoke suite on Node.js 20, plus service-worker and test-harness syntax checks.
 - This CI gate does not profile physical hardware or prove Pages deployment/offline cache installation; those remain separate checks.
+
+
+## 2026-12-08 — First GitHub Actions regression run
+
+- Workflow run #1 completed successfully: https://github.com/birincimustafa34-wq/Orbital-Defense/actions/runs/48075329617
+- Node.js 20 setup, deterministic V6.8 regression suite and service-worker/test-harness syntax checks all completed with success.
+- This validates the automated source regression gate. It does not measure physical hardware performance or verify Pages deployment/offline cache behavior.
