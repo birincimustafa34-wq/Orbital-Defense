@@ -91,8 +91,10 @@ function makeContext() {
     removeItem(key) { store.delete(key); },
     clear() { store.clear(); }
   };
+  let mathPowCalls = 0;
   const deterministicMath = Object.create(Math);
   deterministicMath.random = () => 0.5;
+  deterministicMath.pow = (...args) => { mathPowCalls++; return Math.pow(...args); };
   const context = {
     window, document, localStorage, navigator: {}, Math: deterministicMath,
     requestAnimationFrame: noop,
@@ -106,6 +108,8 @@ function makeContext() {
 
   const injection = `\n  globalThis.__OD_TEST__ = {
     version: VERSION,
+    get lastRenderTime(){ return lastRenderTime; }, get fpsFrames(){ return fpsFrames; },
+    loop, showScreen, render,
     get screen(){ return screen; }, set screen(v){ screen=v; },
     get player(){ return player; }, set player(v){ player=v; },
     get run(){ return run; }, set run(v){ run=v; },
@@ -147,7 +151,7 @@ function makeContext() {
   const instrumented = appScript.replace(/\nboot\(\);\s*\n\}\)\(\);?/, `${injection}\n  boot();\n})();`);
   assert.notEqual(instrumented, appScript, 'Test seam must be inserted before boot');
   vm.runInNewContext(instrumented, context, { filename: 'orbital-defense-runtime.js' });
-  return { api: context.__OD_TEST__, elements, localStorage, window, windowListeners, drawCalls };
+  return { api: context.__OD_TEST__, elements, localStorage, window, windowListeners, drawCalls, mathStats: { get powCalls(){ return mathPowCalls; }, reset(){ mathPowCalls=0; } } };
 }
 
 let passed = 0;
@@ -401,28 +405,30 @@ test('a sustained Prism Shardfall sortie keeps all original shared pools within 
 const initial = makeContext();
 test('standalone application boots into the command menu', () => {
   assert.equal(initial.api.screen, 'menu');
-  assert.equal(initial.api.version, '6.7.0');
+  assert.equal(initial.api.version, '6.8.0');
 });
-test('V6.7 launcher redirects to the current standalone runtime', () => {
-  assert.match(indexHtml, /Version 6\.7/);
-  assert.match(indexHtml, /href="\.\/orbital-defense-v6-7\.html"/);
-  assert.match(indexHtml, /location\.replace\('\.\/orbital-defense-v6-7\.html'\)/);
+test('V6.8 launcher redirects to the current standalone runtime', () => {
+  assert.match(indexHtml, /Version 6\.8/);
+  assert.match(indexHtml, /href="\.\/orbital-defense-v6-8\.html"/);
+  assert.match(indexHtml, /location\.replace\('\.\/orbital-defense-v6-8\.html'\)/);
 });
-test('V6.7 service-worker cache contains the exact launcher and runtime', () => {
-  assert.match(serviceWorker, /CACHE_NAME='orbital-defense-v6-7'/);
-  assert.match(serviceWorker, /'\.\/orbital-defense-v6-7\.html'/);
-  assert.match(serviceWorker, /orbital-defense-v6-7\.html/);
+test('V6.8 service-worker cache contains the exact launcher and runtime', () => {
+  assert.match(serviceWorker, /CACHE_NAME='orbital-defense-v6-8'/);
+  assert.match(serviceWorker, /'\.\/orbital-defense-v6-8\.html'/);
+  assert.match(serviceWorker, /orbital-defense-v6-8\.html/);
   assert.match(serviceWorker, /key\.startsWith\('orbital-defense-'\)/);
 });
-test('V6.4, V6.5 and V6.6 standalone releases remain present and versioned', () => {
+test('V6.4 through V6.7 standalone archives remain present and versioned', () => {
   const v64 = readRoot('orbital-defense-v6-4.html');
   const v65 = readRoot('orbital-defense-v6-5.html');
   const v66 = readRoot('orbital-defense-v6-6.html');
+  const v67 = readRoot('orbital-defense-v6-7.html');
   assert.match(v64, /Version 6\.4/);
   assert.match(v65, /Version 6\.5 Bastion Protocol/);
   assert.match(v65, /const VERSION = '6\.5\.0'/);
   assert.match(v66, /Version 6\.6 Prism Wake/);
   assert.match(v66, /const VERSION = '6\.6\.0'/);
+  assert.match(v67, /const VERSION = '6\.7\.0'/);
 });
 test('reduced-motion CSS changes interface transitions but keeps gameplay warning rendering', () => {
   assert.match(html, /prefers-reduced-motion:reduce/);
@@ -714,10 +720,10 @@ test('V6.4 ODP2 pilot payload round-trips without changing the save version', ()
 
 
 
-test('V6.7 retains ten enemy archetypes and four boss classes', () => {
+test('V6.8 retains ten enemy archetypes and four boss classes', () => {
   const { api } = makeContext();
-  assert.equal(api.version, '6.7.0');
-  assert.match(html, /BUILD 6\.7/, 'brand bar must display the shipped runtime version');
+  assert.equal(api.version, '6.8.0');
+  assert.match(html, /BUILD 6\.8/, 'brand bar must display the shipped runtime version');
   assert.match(html, /Ten hostile archetypes \+ carrier drones/);
   assert.match(html, /Four multi-phase capital-ship classes/);
 });
@@ -1052,6 +1058,41 @@ test('V6.4 ODP2 pilot payload still round-trips with the original save version',
   assert.equal(decoded.pilots[0].upgrades.utility,2);
   assert.equal(decoded.settings.sound,false);
   assert.equal(decoded.settings.shake,true);
+});
+
+
+test('idle screens cap canvas redraws at 30 FPS while active gameplay renders every RAF', () => {
+  const { api, drawCalls } = makeContext();
+  api.showScreen('menu');
+  drawCalls.length = 0;
+  api.loop(1000);
+  assert.ok(drawCalls.length > 0, 'screen transition must render immediately');
+  drawCalls.length = 0;
+  api.loop(1010);
+  assert.equal(drawCalls.length, 0, 'idle menu must skip redraws inside the 33.3 ms budget');
+  api.loop(1034);
+  assert.ok(drawCalls.length > 0, 'idle menu must redraw after the 30 FPS interval');
+  api.startRun();
+  drawCalls.length = 0;
+  api.loop(2000);
+  assert.ok(drawCalls.length > 0, 'running gameplay must render on the first RAF');
+  drawCalls.length = 0;
+  api.loop(2010);
+  assert.ok(drawCalls.length > 0, 'running gameplay must not inherit the idle throttle');
+});
+
+test('particle damping is calculated once per update and preserves the original damping curve', () => {
+  const { api, mathStats } = makeContext();
+  api.startRun();
+  api.screen = 'running';
+  api.particles = Array.from({length:180}, (_,i) => ({x:0,y:0,vx:100+i,vy:-50-i,life:1,max:1,size:1,color:'#fff'}));
+  mathStats.reset();
+  const dt=1/60, damping=Math.pow(.08,dt);
+  api.update(dt);
+  assert.equal(mathStats.powCalls, 1, 'one exponentiation should serve every particle axis in this update');
+  near(api.particles[0].vx,100*damping,1e-10);
+  near(api.particles[0].vy,-50*damping,1e-10);
+  assert.equal(api.particles.length,180);
 });
 
 process.stdout.write(`\n${passed} passed, ${failed} failed\n`);

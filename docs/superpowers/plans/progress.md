@@ -41,3 +41,15 @@ The V6.6 implementation ledger is maintained at `.superpowers/sdd/2026-12-02-pri
 - Restored the V6.5 standalone archive, which the V6.7 package and regression suite expect, in commit `158b71831a5d25b6541740359eb6b55455e5f12a`. V6.6 remains byte-for-byte text-identical to the package; V6.4 remains present and differs only by the final newline in the GitHub copy.
 - Final local regression suite: 69 passed, 0 failed. Chromium desktop, mobile portrait and mobile landscape start/pause/resume flows passed with zero console or page errors; mobile control visibility and layout overlap checks passed.
 - GitHub Actions returned no push workflow runs and the commit combined-status endpoint returned no checks. GitHub Pages and raw-content URLs could not be reached from this environment because DNS resolution failed. The source is published on `main`, but live Pages deployment remains unverified; do not represent the Pages URL as confirmed live until it is opened successfully in a browser.
+
+
+## 2026-12-08 — V6.8 Frame Budget (verified candidate)
+
+- Recovered the exact V6.7 source and test harness from the saved release bundle; confirmed the GitHub main base was 71ba80fc139324d8c9cca8a85c64be719ea600d5.
+- V6.8 adds a 30 FPS redraw ceiling only to idle screens (menu, Hangar, pause and results). Screen transitions still render immediately; active gameplay continues on every native animation-frame callback.
+- Particle damping keeps the exact original exponential curve but calculates the shared damping factor once per simulation update instead of twice for every particle.
+- No gameplay balance, particle caps, visual quality, DPR, save schema, or external dependencies were changed. V6.7 and older standalone archives remain preserved.
+- Regression suite: **71 passed, 0 failed**; runtime, service worker and test harness syntax checks passed.
+- Chromium checks passed on desktop 1365×900, mobile portrait 390×844 and mobile landscape 844×390. Headless measurements observed 19–23 FPS while idle and 61 FPS during active gameplay; zero console/page errors, no horizontal overflow and no mobile control/status overlap.
+- These are deterministic and headless browser checks, not physical-device battery, thermal, GPU, sustained-session or causal performance measurements. The local game-dev CLI is unavailable, so sealed hardware/GPU telemetry was not collected.
+- GitHub Pages live deployment and a real service-worker offline session remain unverified; a successful source commit alone does not prove either.
